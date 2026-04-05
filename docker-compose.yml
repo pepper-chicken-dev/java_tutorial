@@ -1,0 +1,18 @@
+services:
+  dev:
+    image: maven:3.9-eclipse-temurin-21
+    volumes:
+      - .:/app
+      - maven-cache:/root/.m2
+    working_dir: /app
+    stdin_open: true
+    tty: true
+    command: /bin/bash
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+volumes:
+  maven-cache:
