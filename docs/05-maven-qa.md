@@ -172,3 +172,39 @@ ports:
 | 最終的な成果物 | `MANIFEST.MF` の `Main-Class` |
 
 全部「`main` メソッドがあるクラスはどれ？」という同じ質問を、場面ごとに異なる UI やファイルで聞いているだけ。
+
+---
+
+## Q11. Eclipse から IntelliJ に移行した際にコンパイルできなくなる原因は？
+
+### 主な原因
+
+| 原因 | 詳細 |
+|------|------|
+| **JDK の設定が違う** | Eclipse と IntelliJ で異なる JDK を参照している。IntelliJ は「File → Project Structure → Project SDK」で確認 |
+| **ソースレベルの不一致** | Eclipse は `.settings/org.eclipse.jdt.core.prefs`、IntelliJ は `.idea/` 配下にそれぞれ Java バージョンを持つ。両者が別のバージョンを指していることがある |
+| **Eclipse 固有の設定に依存** | `.classpath` や `.project` で設定していた依存関係やソースフォルダの認識が IntelliJ に引き継がれない |
+| **アノテーションプロセッサの設定** | Lombok などを使っている場合、IntelliJ では明示的に有効化が必要（Settings → Build → Compiler → Annotation Processors → Enable） |
+| **エンコーディングの違い** | Eclipse が MS932（Windows デフォルト）、IntelliJ が UTF-8 など |
+
+### Maven でビルドできるなら本質的には問題ない
+
+```
+mvn clean package  → 成功する
+IntelliJ の GUI   → エラーが出る
+```
+
+この状態ならコード自体は正しく、IntelliJ の設定だけの問題。
+
+### 根本的な解決策: IntelliJ に Maven の設定を使わせる
+
+IntelliJ で `pom.xml` を開いて「Import as Maven Project」すると、JDK バージョン・依存関係・ソースフォルダを全部 `pom.xml` から読み取ってくれるので、大半の問題が解消する。
+
+```
+pom.xml が正（Single Source of Truth）
+  ├── mvn コマンド → pom.xml を読む → ビルド成功
+  ├── IntelliJ    → pom.xml を読む → ビルド成功
+  └── Eclipse     → pom.xml を読む → ビルド成功
+```
+
+`pom.xml` に全てを定義しておけば IDE に依存しなくなる。これが Maven の本来の価値であり、Eclipse 固有の `.classpath` や IntelliJ 固有の `.idea/` に頼らず `pom.xml` を正とすることで IDE の移行問題は起きにくくなる。
